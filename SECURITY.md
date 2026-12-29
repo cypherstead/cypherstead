@@ -13,7 +13,6 @@
 - An exchange key is only accepted with a passcode, and only when it cannot withdraw. Every order outside practice needs a click, is limited, and is dropped if the price moved more than 1% or two minutes passed.
 - An order without a reply is looked up by its own number. It is never sent twice.
 - Ollama cloud models are blocked, because they look local but send your chat to a server.
-
 - The gate decides with fixed rules, never with a model. Requests are handled one at a time, so two of them cannot spend the same limit. Other agents need a key, reach only the gate tools and cannot approve. Only a fingerprint of that key is stored.
 
 ## What it does not protect
@@ -26,6 +25,12 @@
 - The gate cannot stop an agent that signs with its own wallet key without asking.
 - The key that signs gate receipts is a plain file in `.cypherstead`. Someone with access to your account could make new receipts with it. It is not a wallet key.
 - Test runs and lookups send the addresses and the amount to the public Robinhood Chain server.
+
+## The version in the browser
+
+- Files, chats and keys stay in the storage of your browser on this device. They are not sent to our server. Clearing the data of the site deletes them.
+- Without a passcode, the key of your model service is plain text in that storage.
+- The page is delivered by our web server. If you do not want to trust that, use the app on your PC.
 
 ## Reporting a problem
 

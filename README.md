@@ -4,6 +4,8 @@ A private AI agent that runs on your own computer. Bring any model you like.
 
 It reads the files in one folder you choose, answers from them, writes files after you say yes, remembers what you allow, and checks messages for scams. There is no account and no tracking. [中文](README.zh.md)
 
+[![test](https://github.com/cypherstead/cypherstead/actions/workflows/test.yml/badge.svg)](https://github.com/cypherstead/cypherstead/actions/workflows/test.yml) · [Try it in the browser](https://cypherstead.xyz/app/) · [Check our claims](docs/CLAIMS.md) · [How it works](docs/ARCHITECTURE.md)
+
 ![The Cypherstead dashboard, shown with sample data](docs/dashboard.webp)
 
 ## The story
@@ -83,12 +85,13 @@ Every model here supports tools, according to OpenRouter. The same list is in th
 | Tool | Asks you first |
 |---|---|
 | List, search and read text files, `.docx`, `.xlsx` and `.pptx` in your folder | No |
-| Save text, Word, Excel and PowerPoint files, and graphics | Yes, every time |
+| Save text, Word, Excel and PowerPoint files, graphics and 3D scenes (`.glb`) | Yes, every time |
 | Remember a fact about you | Yes, every time |
 | Add, list and finish tasks | No |
 | Set up a timed job | Yes, every time |
 | Check a message for scams, with a small engine on your PC | No |
 | Check a token transaction against your gate rules (off until you allow chain lookups) | No |
+| See who holds a token, and the newest tokens on Robinhood Chain (off in chat until you allow chain lookups) | No |
 | Look up crypto prices and test a strategy (off until you allow it) | No |
 | Buy or sell, or save a strategy (off until you allow it) | Yes, every time |
 
@@ -102,6 +105,8 @@ Every model here supports tools, according to OpenRouter. The same list is in th
 - **Tasks.** Say "remind me tomorrow at 9 to send the invoice", or type it on the **Work** page. The browser can remind you while the page is open.
 - **Timed jobs.** For example a brief every weekday at 8. They run while Cypherstead is running. They can look things up, but never save, buy or sell while you are away.
 - **Helpers.** Ready-made assistants for freelancers, shop owners, students, office work and content makers.
+
+**Learn** has five short lessons on how a model reads, guesses, learns and forgets. If an answer is wrong, press **Correct it**: your correction is kept as a note in Memory and used from then on. The model itself does not change.
 
 ## Trading
 
@@ -159,6 +164,6 @@ Read [SECURITY.md](SECURITY.md) for what is protected and what is not.
 
 ## Work on it
 
-`npm test` runs the tests. They use a fake model and a fake exchange, so you need no Ollama and no key. The code is plain JavaScript in `src` and `public`, with no build step.
+`npm test` runs the tests. They use a fake model and a fake exchange, so you need no Ollama and no key. The code is plain JavaScript in `src` and `public`, with no build step. The online dashboard and the hosted gate are in `web`. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
 MIT licence. Icons and fonts are listed in [THIRD_PARTY.md](THIRD_PARTY.md).
