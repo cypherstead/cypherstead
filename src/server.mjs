@@ -110,8 +110,8 @@ export function createServer({ store = new Store(), voice = new Voice(store), tr
     async 'POST /api/memories'(b) { return store.remember(b.text); },
     async 'DELETE /api/memories'(b, id) { return store.forget(id); },
     async 'POST /api/approve'(b) { return { ok: agent.approve(b.id, b.ok) }; },
-    async 'POST /api/scam'(b) { return b.label ? scam.teach(b.text, b.label) : scam.check(b.text); },
-    async 'POST /api/chain'(b) { return chain.look(b.query); },
+    async 'POST /api/scam'(b) { return b.forget === true ? scam.forget() : b.answers ? scam.teachAll(b.answers) : b.label ? scam.teach(b.text, b.label) : scam.check(b.text); },
+    async 'POST /api/chain'(b) { return b.fresh === true ? { list: await chain.fresh() } : b.holders === true ? chain.holders(b.query) : chain.look(b.query); },
     async 'POST /api/chat'(b, id, req, res) {
       const again = b.again && b.chat ? store.chat(b.chat)?.messages.findLastIndex(m => m.role === 'user') ?? -1 : -1;
       const text = again >= 0 ? store.chat(b.chat).messages[again].content : String(b.text ?? '').trim();

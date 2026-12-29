@@ -1,5 +1,6 @@
 // Real Word, Excel and PowerPoint files and simple graphics, made from plain text. No library and no network.
 import zlib from 'node:zlib';
+import { glb } from './scene.mjs';
 
 const x = s => String(s ?? '').replace(/[\0-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g, '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const TABLE = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
@@ -101,7 +102,7 @@ export function pptx(text) {
     ['ppt/theme/theme1.xml', `${HEAD}<a:theme ${NS.split(' ')[0]} name="Cypherstead"><a:themeElements><a:clrScheme name="Cypherstead">${scheme}</a:clrScheme><a:fontScheme name="Cypherstead"><a:majorFont>${font}</a:majorFont><a:minorFont>${font}</a:minorFont></a:fontScheme><a:fmtScheme name="Cypherstead"><a:fillStyleLst>${plain.repeat(3)}</a:fillStyleLst><a:lnStyleLst>${line.repeat(3)}</a:lnStyleLst><a:effectStyleLst>${fx.repeat(3)}</a:effectStyleLst><a:bgFillStyleLst>${plain.repeat(3)}</a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>`],
     ...list.flatMap((s, i) => [[`ppt/slides/slide${i + 1}.xml`, slide(s, i)], [`ppt/slides/_rels/slide${i + 1}.xml.rels`, rels([['slideLayout', '../slideLayouts/slideLayout1.xml']])]])]);
 }
-export const MAKERS = { '.docx': docx, '.xlsx': xlsx, '.pptx': pptx };
+export const MAKERS = { '.docx': docx, '.xlsx': xlsx, '.pptx': pptx, '.glb': glb };
 
 /* ---------- graphics for posts, stories and banners ---------- */
 export const SIZES = { square: [1080, 1080], story: [1080, 1920], wide: [1600, 900] };

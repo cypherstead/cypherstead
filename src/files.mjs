@@ -34,7 +34,7 @@ export function resolve(root, rel, { write = false } = {}) {
   if (parts.some(p => p.startsWith('.') || /[. ]$/.test(p) || SKIP.has(p) || /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(p))) throw new Error('That path is not allowed.');
   const full = path.join(root, ...parts), ext = path.extname(full).toLowerCase();
   if (!inside(root, full)) throw new Error('That path is outside the folder.');
-  if (write ? !WRITABLE.has(ext) : !readable(ext)) throw new Error(write ? 'Only .txt, .md, .csv, .json, .docx, .xlsx and .pptx files can be written.' : 'Only text files, .docx, .xlsx and .pptx can be read.');
+  if (write ? !WRITABLE.has(ext) : !readable(ext)) throw new Error(write ? 'Only .txt, .md, .csv, .json, .docx, .xlsx, .pptx, .svg and .glb files can be written.' : 'Only text files, .docx, .xlsx and .pptx can be read.');
   // Follow links: the closest part that exists must still be inside the folder.
   let probe = full;
   while (!fs.existsSync(probe)) {

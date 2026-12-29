@@ -14,6 +14,7 @@ const TEAM = () => [
 // What to make: name, short description, question, and the request that is sent. The file kind decides whether a folder is needed.
 const MAKE = () => ({
   creative: [
+    ['brush', L('3D scene', '3D 场景'), L('Describe it, turn it around, keep the file', '用文字描述，旋转查看，保存文件'), L('What should it look like?', '它应该是什么样子？'), 'glb', t => L(`Make a 3D scene and save it as scene.glb: ${t}`, `制作一个 3D 场景并保存为 scene.glb：${t}`)],
     ['brush', L('Post graphic', '社交图片'), L('A picture with your text, ready to post', '带有你文字的图片，可直接发布'), L('What is it for?', '图片用来做什么？'), 'svg', t => L(`Make a square graphic for a social post about: ${t}. Use a short strong title.`, `为社交媒体帖子制作一张方形图片，主题：${t}。标题要简短有力。`)],
     ['clock', L('Content plan', '内容计划'), L('A week of posts in Excel', '一周的帖子，存成 Excel'), L('What do you post about, and where?', '你发布什么内容，在哪里发布？'), 'xlsx', t => L(`Make a 7-day content plan and save it as content-plan.xlsx with the columns Day, Topic, Format, Caption, Call to action. About: ${t}`, `制定 7 天的内容计划，保存为 content-plan.xlsx，列为：日期、主题、形式、文案、行动号召。主题：${t}`)],
     ['message-circle', L('Captions', '文案'), L('Three clearly different versions', '三个明显不同的版本'), L('What is the post about?', '帖子讲什么？'), '', t => L(`Write three captions, each with a different angle: a story, a direct offer and a question. Under 60 words each. About: ${t}`, `写三条不同角度的文案：讲故事、直接介绍、提问。每条不超过 80 字。主题：${t}`)],
@@ -45,7 +46,7 @@ function startWork([, name, , ask, kind, make]) {
 function makeCard() {
   const all = MAKE(), seg = [['creative', L('Creative', '创意')], ['office', L('Office', '办公')]];
   return h('div.card', { id: 'make' }, h('div.head', null, h('h2', null, L('Make something', '制作内容')), h('div.seg', { role: 'group', 'aria-label': L('Kind of work', '工作类型') }, seg.map(([k, t]) => h('button', { type: 'button', 'aria-pressed': String(shelf === k), onclick: () => { shelf = k; $('#make').replaceWith(makeCard()); $('#make [aria-pressed=true]').focus(); } }, t)))), h('p', null, L('Pick one, say what it is about, and your assistant makes it.', '选择一项，说明主题，助手就会制作。')),
-    h('div.shelf', null, all[shelf].map(m => h('button', { type: 'button', onclick: () => startWork(m) }, icon(m[0]), h('b', null, m[1]), h('small', null, m[2]), m[4] && h('i', null, m[4] === 'svg' ? L('Image', '图片') : NAMES[m[4]]())))));
+    h('div.shelf', null, all[shelf].map(m => h('button', { type: 'button', onclick: () => startWork(m) }, icon(m[0]), h('b', null, m[1]), h('small', null, m[2]), m[4] && h('i', null, m[4] === 'svg' ? L('Image', '图片') : m[4] === 'glb' ? '3D' : NAMES[m[4]]())))));
 }
 function taskCard() {
   const text = h('input', { required: true, maxLength: 300, placeholder: L('Send the invoice', '发送发票'), 'aria-label': L('New task', '新任务') }), due = h('input', { type: 'datetime-local', 'aria-label': L('When, optional', '时间（可选）') }), now = Date.now(), open = K.tasks.filter(t => !t.done).sort((a, b) => (a.due || Infinity) - (b.due || Infinity)), done = K.tasks.filter(t => t.done).sort((a, b) => b.done - a.done).slice(0, 5);

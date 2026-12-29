@@ -5,7 +5,8 @@ import * as files from './files.mjs';
 import { money, pairOf, pct, ruleArgs, testText } from './trade.mjs';
 import { away, cleanTime, spoken } from './work.mjs';
 import { LOOKS, SIZES, design } from './make.mjs';
-import { chainText } from './chain.mjs';
+import { glb } from './scene.mjs';
+import { chainText, holdersText, freshText } from './chain.mjs';
 import { reasons } from './gate.mjs';
 import { KINDS, READY, cleanRules } from './strategy.mjs';
 
@@ -14,6 +15,7 @@ const coin = { symbol: text('The coin, for example BTC.') }, num = description =
 const RULES = { kind: { type: 'string', enum: ['cross', 'rsi', 'breakout'], description: 'cross: two moving averages. rsi: buy low, sell high. breakout: buy new highs.' }, interval: { type: 'string', enum: ['1h', '4h', '1d'], description: 'Candle size. Normally 1d.' }, fast: num('cross only'), slow: num('cross only'), buy_below: num('rsi only'), sell_above: num('rsi only'), breakout_candles: num('breakout only'), exit_candles: num('breakout only'), stop_loss: num('Percent. 0 is off.'), take_profit: num('Percent. 0 is off.'), script: text('For any other method. Own rules or Pine Script, one per line, for example:\nfast = ema(close, 12)\nbuy when crossover(fast, ema(close, 26)) and rsi(14) < 70\nsell when close < lowest(10)[1]\nKnown: open high low close volume, sma ema wma rsi atr macd bb stoch cci highest lowest change crossover crossunder supertrend.') };
 const MONEY = { paper: 'practice money', testnet: 'the test network', live: 'REAL money' };
 const graphicName = a => { const p = String(a.path || String(a.title).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').slice(0, 40).replace(/^-|-$/g, '') || 'graphic'); return p.replace(/\.(svg|png|jpe?g|webp)$/i, '') + '.svg'; };
+const sceneName = a => { const p = String(a.path || 'scene.glb').trim(); return /\.glb$/i.test(p) ? p : p.replace(/\.[^./\\]*$/, '') + '.glb'; };
 // Small models like to squeeze the user's own method into a ready-made kind and drop half of it. Then the test would be about something else.
 export const ownMethod = t => /\b(my|this|own)\b[^.\n]{0,20}\b(method|rules?|script|system)\b|我的(方法|规则|策略|脚本)|(这个|以下)脚本/i.test(t) || /\bbuy (when|if)\b/i.test(t) || /(时|就)买入|买入条件/.test(t);
 const wantScript = (a, c) => { if (!a.script && ownMethod(c.said || '')) throw new Error('The user gave their own rules, so a ready-made kind would leave some out. Call this again with script, and put in every rule, for example:\nbuy when rsi(14) < 30 and close > sma(200)\nsell when rsi(14) > 60'); };
@@ -50,6 +52,11 @@ const TOOLS = {
     group: 'write', ask: true, needs: 'folder', description: 'Make a picture with text for a social post, story, poster or banner. The user sees it first.', params: { title: text('The big text, up to 8 words.'), text: text('Optional. One or two short sentences.'), label: text('Optional. A few words at the top, such as "New" or "50% off".'), footer: text('Optional. A name, website or date. Only if the user gave it.'), size: { type: 'string', enum: Object.keys(SIZES), description: 'square for a post, story for a tall one, wide for a banner.' }, colors: { type: 'string', enum: Object.keys(LOOKS) }, path: text('File name ending in .svg, for example promo.svg.') }, required: ['title'],
     preview(a, c) { const f = files.resolve(c.folder, graphicName(a), { write: true }); return { target: path.join(c.folder, f.rel), replaces: fs.existsSync(f.full), svg: design(a), content: '' }; },
     run(a, c) { const r = files.writeText(c.folder, graphicName(a), design(a), path.join(c.store.dir, 'backups')); return `Saved ${r.rel}. The user can also save it as a PNG from the chat.`; },
+  },
+  make_scene: {
+    group: 'write', ask: true, needs: 'folder', description: 'Make a 3D object or scene from simple shapes. The user turns it around first, then it is saved as a .glb file. To change a scene, call this again with all lines.', params: { shapes: text('One shape per line: kind x y z wide high deep color turn. Kinds: box, ball, cylinder, cone, ring. y is the height of the bottom, 0 is the floor. Example of a tree: "cylinder 0 0 0 0.4 1 0.4 brown" and "cone 0 1 0 2 2.5 2 green". Shapes must touch. 5 to 40 lines.'), path: text('File name ending in .glb, for example house.glb.') }, required: ['shapes'],
+    preview(a, c) { const f = files.resolve(c.folder, sceneName(a), { write: true }); return { target: path.join(c.folder, f.rel), replaces: fs.existsSync(f.full), scene: glb(a.shapes).toString('base64'), content: '' }; },
+    run(a, c) { const r = files.writeText(c.folder, sceneName(a), a.shapes, path.join(c.store.dir, 'backups')); return `Saved ${r.rel}.`; },
   },
   remember: {
     group: 'memory', ask: true, description: 'Keep one short fact about the user for later chats. The user is asked first. Only when the user asks you to remember something.', params: { fact: text('One short sentence.') }, required: ['fact'],
@@ -95,6 +102,14 @@ const TOOLS = {
   chain_lookup: {
     group: 'chain', description: 'Look up a wallet, token or transaction on Robinhood Chain. It can only read. Use it for any 0x address or transaction the user asks about.', params: { query: text('The full 0x address or transaction hash, exactly as the user gave it.') }, required: ['query'],
     async run({ query }, c) { return chainText(await c.chain.look(query)); },
+  },
+  token_holders: {
+    group: 'chain', description: 'See who holds a token on Robinhood Chain: largest wallets, trading pools, burned share, who launched it and when. It can only read.', params: { token: text('The full 0x address of the token.') }, required: ['token'],
+    async run({ token }, c) { return holdersText(await c.chain.holders(token)); },
+  },
+  new_tokens: {
+    group: 'chain', description: 'List tokens made in about the last half hour on Robinhood Chain.', params: {}, required: [],
+    async run(a, c) { return freshText(await c.chain.fresh()); },
   },
   check_transaction: {
     group: 'chain', description: 'Read a raw token transaction for Robinhood Chain and see what the user\'s gate rules say. It does not sign or send. Use it when the user gives calldata.', params: { token: text('The "to" address of the transaction.'), data: text('The full 0x calldata.'), from: text('The sending address.'), value: text('Optional. ETH value, normally 0.') }, required: ['token', 'data', 'from'],

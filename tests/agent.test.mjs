@@ -198,3 +198,7 @@ test('a backup comes back on another computer, without keys or folders', async (
   assert.equal((await fetch(base + '/api/restore', { method: 'POST', headers: { 'x-cypherstead': '1' }, body: '{"format":' })).status, 400);
 });
 test('a damaged data file is set aside, not lost', () => { fs.writeFileSync(store.file('memories.json'), '{oops'); assert.deepEqual(store.memories, []); assert.ok(fs.readdirSync(store.dir).some(f => f.startsWith('memories.json.damaged'))); });
+test('a round of answers teaches the scam check once, and can be forgotten', async () => {
+  const post = async b => (await call('scam', b)).json(), before = (await (await call('state', null, 'GET')).json()).scam.taught;
+  const r = await post({ answers: [{ text: 'zebra quartz lagoon', label: 'scam' }, { text: 'velvet teapot sonata', label: 'safe' }, { text: '', label: 'scam' }, { text: 'x', label: 'other' }] }); assert.equal(r.taught, before + 2); assert.equal((await post({ text: 'zebra quartz lagoon' })).label, 'scam'); assert.equal((await post({ forget: true })).taught, 0);
+});
