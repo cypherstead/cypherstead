@@ -1,0 +1,936 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Cypherstead hosted gate",
+  "version": "1.0.0",
+  "description": "Rules, approvals and signed receipts for token transactions on Robinhood Chain. Holds no wallet keys and sends no transactions.",
+  "license": {
+   "name": "MIT",
+   "identifier": "MIT"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://cypherstead.xyz/api/v1"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "agentKey": {
+    "type": "http",
+    "scheme": "bearer",
+    "description": "cs_agent_..."
+   },
+   "ownerKey": {
+    "type": "http",
+    "scheme": "bearer",
+    "description": "cs_owner_..."
+   }
+  },
+  "schemas": {
+   "Transaction": {
+    "type": "object",
+    "required": [
+     "chainId",
+     "from",
+     "to",
+     "data"
+    ],
+    "properties": {
+     "chainId": {
+      "type": "integer",
+      "enum": [
+       4663
+      ]
+     },
+     "from": {
+      "type": "string"
+     },
+     "to": {
+      "type": "string",
+      "description": "Token contract"
+     },
+     "data": {
+      "type": "string",
+      "description": "68 bytes: transfer or approve"
+     },
+     "value": {
+      "type": "string",
+      "enum": [
+       "0"
+      ]
+     }
+    }
+   },
+   "Error": {
+    "type": "object",
+    "required": [
+     "error",
+     "message"
+    ],
+    "properties": {
+     "error": {
+      "type": "string"
+     },
+     "message": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ },
+ "paths": {
+  "/status": {
+   "get": {
+    "operationId": "status",
+    "summary": "Is the gate running",
+    "security": [],
+    "responses": {
+     "200": {
+      "description": "Is the gate running",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/trial": {
+   "post": {
+    "operationId": "startTrial",
+    "summary": "Start a 30-day trial and get two keys",
+    "security": [],
+    "responses": {
+     "200": {
+      "description": "Start a 30-day trial and get two keys",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/check": {
+   "post": {
+    "operationId": "check",
+    "summary": "Test a transaction against rules in the call",
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "transaction",
+         "rules"
+        ],
+        "properties": {
+         "transaction": {
+          "$ref": "#/components/schemas/Transaction"
+         },
+         "rules": {
+          "type": "object",
+          "description": "Limits are whole numbers in the smallest unit",
+          "properties": {
+           "tokens": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "required": [
+              "address",
+              "max"
+             ],
+             "properties": {
+              "address": {
+               "type": "string"
+              },
+              "max": {
+               "type": "string"
+              },
+              "day": {
+               "type": "string"
+              },
+              "auto": {
+               "type": "string"
+              }
+             }
+            }
+           },
+           "receivers": {
+            "type": "array",
+            "items": {
+             "type": "string"
+            }
+           },
+           "approvals": {
+            "type": "boolean"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Test a transaction against rules in the call",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/verify": {
+   "post": {
+    "operationId": "verify",
+    "summary": "Check a receipt file",
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Check a receipt file",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/account": {
+   "get": {
+    "operationId": "account",
+    "summary": "Trial dates",
+    "security": [
+     {
+      "agentKey": []
+     },
+     {
+      "ownerKey": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Trial dates",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "operationId": "deleteAccount",
+    "summary": "Delete everything now",
+    "security": [
+     {
+      "ownerKey": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Delete everything now",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/gate": {
+   "get": {
+    "operationId": "gate",
+    "summary": "Rules, waiting requests and latest receipts",
+    "security": [
+     {
+      "ownerKey": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Rules, waiting requests and latest receipts",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/gate/check": {
+   "post": {
+    "operationId": "gateCheck",
+    "summary": "Test against the saved rules",
+    "security": [
+     {
+      "agentKey": []
+     },
+     {
+      "ownerKey": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "transaction"
+        ],
+        "properties": {
+         "transaction": {
+          "$ref": "#/components/schemas/Transaction"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Test against the saved rules",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/gate/tokens": {
+   "post": {
+    "operationId": "addToken",
+    "summary": "Add or change a token rule. Limits are normal amounts, for example 100.",
+    "security": [
+     {
+      "ownerKey": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "address",
+         "max",
+         "day"
+        ],
+        "properties": {
+         "address": {
+          "type": "string"
+         },
+         "max": {
+          "type": "string"
+         },
+         "day": {
+          "type": "string"
+         },
+         "auto": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Add or change a token rule. Limits are normal amounts, for example 100.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/gate/tokens/{address}": {
+   "delete": {
+    "operationId": "removeToken",
+    "summary": "Remove a token",
+    "security": [
+     {
+      "ownerKey": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "address",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Remove a token",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/gate/receivers": {
+   "post": {
+    "operationId": "addReceiver",
+    "summary": "Add a receiver",
+    "security": [
+     {
+      "ownerKey": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "address",
+         "name"
+        ],
+        "properties": {
+         "address": {
+          "type": "string"
+         },
+         "name": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Add a receiver",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/gate/receivers/{address}": {
+   "delete": {
+    "operationId": "removeReceiver",
+    "summary": "Remove a receiver",
+    "security": [
+     {
+      "ownerKey": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "address",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Remove a receiver",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/gate/approvals": {
+   "post": {
+    "operationId": "approvals",
+    "summary": "Ask about token approvals, or stop them all",
+    "security": [
+     {
+      "ownerKey": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "on"
+        ],
+        "properties": {
+         "on": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Ask about token approvals, or stop them all",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/requests": {
+   "post": {
+    "operationId": "request",
+    "summary": "Ask for a yes",
+    "security": [
+     {
+      "agentKey": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "transaction",
+         "request_key"
+        ],
+        "properties": {
+         "transaction": {
+          "$ref": "#/components/schemas/Transaction"
+         },
+         "request_key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{4,100}$"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Ask for a yes",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/requests/{id}": {
+   "get": {
+    "operationId": "requestStatus",
+    "summary": "See what was decided",
+    "security": [
+     {
+      "agentKey": []
+     },
+     {
+      "ownerKey": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "See what was decided",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/requests/{id}/use": {
+   "post": {
+    "operationId": "use",
+    "summary": "Use up a yes, once",
+    "security": [
+     {
+      "agentKey": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "transaction"
+        ],
+        "properties": {
+         "transaction": {
+          "$ref": "#/components/schemas/Transaction"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Use up a yes, once",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/requests/{id}/decision": {
+   "post": {
+    "operationId": "decide",
+    "summary": "Allow or reject",
+    "security": [
+     {
+      "ownerKey": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "allow"
+        ],
+        "properties": {
+         "allow": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Allow or reject",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/receipts": {
+   "get": {
+    "operationId": "receipts",
+    "summary": "All receipts as a file",
+    "security": [
+     {
+      "ownerKey": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "All receipts as a file",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

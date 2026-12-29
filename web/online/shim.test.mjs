@@ -1,0 +1,17 @@
+// The browser versions of Node's functions must give exactly the same answers as Node.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as node from 'node:crypto';
+import nz from 'node:zlib';
+import np from 'node:path';
+import * as own from './shim/crypto.mjs';
+import oz from './shim/zlib.mjs';
+import op from './shim/path.mjs';
+import { Buffer as OwnBuffer } from './shim/buffer.mjs';
+const hex = b => Buffer.from(b).toString('hex');
+test('sha256 and hmac', () => { for (const n of [0, 1, 55, 56, 63, 64, 65, 1000, 70000]) { const m = node.randomBytes(n), k = node.randomBytes(n % 150); assert.equal(own.createHash('sha256').update(m).digest('hex'), node.createHash('sha256').update(m).digest('hex')); assert.equal(own.createHmac('sha256', k).update(m).digest('hex'), node.createHmac('sha256', k).update(m).digest('hex')); } });
+test('scrypt with the settings of the passcode', async () => { const salt = node.randomBytes(16), o = { N: 2 ** 16, r: 8, p: 1, maxmem: 2 ** 28 }; for (const pass of ['secret1', '密码密码密码']) assert.equal(hex(await new Promise((ok, no) => own.scrypt(pass, salt, 32, o, (e, k) => e ? no(e) : ok(k)))), hex(node.scryptSync(pass, salt, 32, o))); });
+test('AES-GCM works both ways with Node and notices a change', () => { for (const n of [0, 1, 15, 16, 17, 400]) { const key = node.randomBytes(32), iv = node.randomBytes(12), m = node.randomBytes(n), a = own.createCipheriv('aes-256-gcm', key, iv), out = OwnBuffer.concat([a.update(m), a.final()]), b = node.createCipheriv('aes-256-gcm', key, iv), want = Buffer.concat([b.update(m), b.final()]); assert.equal(hex(out), hex(want)); assert.equal(hex(a.getAuthTag()), hex(b.getAuthTag())); const d = own.createDecipheriv('aes-256-gcm', key, iv); d.setAuthTag(b.getAuthTag()); d.update(want); assert.equal(hex(d.final()), hex(m)); const t = Buffer.from(b.getAuthTag()); t[3] ^= 1; const x = own.createDecipheriv('aes-256-gcm', key, iv); x.setAuthTag(t); x.update(want); assert.throws(() => x.final()); } });
+test('deflate and inflate', () => { const text = Buffer.from('hello world, '.repeat(9000) + node.randomBytes(9000).toString('base64')); for (const level of [0, 1, 6, 9]) for (const m of [Buffer.alloc(0), Buffer.from('a'), text, node.randomBytes(140000)]) assert.equal(hex(oz.inflateRawSync(nz.deflateRawSync(m, { level }))), hex(m)); assert.equal(hex(oz.inflateRawSync(nz.deflateRawSync(text, { strategy: nz.constants.Z_FIXED }))), hex(text)); for (const m of [Buffer.alloc(0), text]) assert.equal(hex(nz.inflateRawSync(oz.deflateRawSync(m))), hex(m)); assert.throws(() => oz.inflateRawSync(nz.deflateRawSync(text), { maxOutputLength: 1000 })); assert.throws(() => oz.inflateRawSync(Buffer.from([7, 7, 7]))); });
+test('paths', () => { const p = np.posix; for (const [a, b] of [['/files/a', '/files/a/b.txt'], ['/files/a', '/data'], ['/a/b', '/a/bc'], ['/a', '/a']]) { assert.equal(op.relative(a, b), p.relative(a, b)); assert.equal(op.join(a, '../x', './y'), p.join(a, '../x', './y')); assert.equal(op.dirname(b), p.dirname(b)); assert.equal(op.basename(b, '.txt'), p.basename(b, '.txt')); assert.equal(op.extname(b), p.extname(b)); } assert.equal(op.join('/a', '../../../b'), '/b'); });
+test('text', () => { const s = 'héllo 你好 🐢'; assert.equal(OwnBuffer.from(s).toString('base64'), Buffer.from(s).toString('base64')); assert.equal(OwnBuffer.from(Buffer.from(s).toString('hex'), 'hex').toString('utf8'), s); assert.equal(OwnBuffer.from(Buffer.from(s, 'utf16le')).toString('utf16le'), s); });
